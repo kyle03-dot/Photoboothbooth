@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f3ec">
+  <title>photoboothbooth — Digital photo booth</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="gif.js" defer></script>
+  <script src="sticker-art.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><rect x="3" y="9" width="30" height="23" rx="7" fill="currentColor"/><path d="M11 9l2-5h10l2 5" fill="currentColor"/><circle cx="18" cy="20" r="8" fill="var(--paper)"/><path d="M18 24c-8-5-4-10 0-6 4-4 8 1 0 6Z" fill="currentColor"/></svg></span> photoboothbooth<span class="dot">.</span></a>
+    <span class="header-note">DIGITAL PHOTO BOOTH / EST. 2026</span>
+    <div class="header-actions"><button id="themeButton" class="choice" aria-pressed="false">Dark mode</button><a class="header-link" href="#how-to">How it works</a></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><p class="eyebrow">THE PHOTO BOOTH <span>01 / CAPTURE</span></p><h1>In the <em>booth.</em></h1></div>
+      <p>Four frames, one little keepsake.<br>Take your photos, then make the strip your own.</p>
+    </section>
+    <div class="workspace">
+      <section class="panel camera-panel" aria-labelledby="camera-heading">
+        <div class="panel-heading"><h2 id="camera-heading"><span class="step-pill">01</span> The photo booth</h2><span class="camera-state" id="cameraState">● OFFLINE</span></div>
+        <div class="booth-grid"><div class="camera-column"><div class="viewfinder" id="viewfinder">
+          <video id="video" autoplay playsinline muted aria-label="Live camera preview"></video>
+          <div class="camera-placeholder" id="placeholder"><svg class="camera-art" viewBox="0 0 96 78" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.5"><path d="M12 23h16l7-10h26l7 10h16v44H12z"/><circle cx="48" cy="45" r="15"/><circle cx="48" cy="45" r="10"/><path d="M70 30h7m-4-3v6M48 4v4M4 45h4m80 0h4"/></g></svg><strong>Camera is off</strong><span>Open the camera to begin.</span></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <div id="countdown" class="countdown" aria-hidden="true" hidden></div>
+          <div id="flash" class="flash" aria-hidden="true"></div>
+          <span class="viewfinder-label">FRAME / 4:3</span>
+        </div>
+        <div class="capture-progress"><span class="setting-label" id="captureProgress" role="status">0 of 4 photos taken</span><div class="capture-dots" id="captureDots" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
+        <p class="camera-note">Your camera is mirrored in the preview.</p></div><div class="booth-controls"><div class="control-intro"><h3>Session setup</h3><p>Choose a filter and countdown. The booth takes four photos automatically.</p></div><div class="actions"><button id="cameraButton" class="button primary">Open camera</button><button id="captureButton" class="button primary" disabled hidden>Start photo session <span aria-hidden="true">↗</span></button><button id="stopButton" class="button secondary" hidden>Turn off</button></div>
+        <div class="settings">
+          <div><span class="setting-label" id="filterLabel">FILTER</span><div class="choices" role="group" aria-labelledby="filterLabel" id="filters">
+            <button class="choice active" data-filter="normal" aria-pressed="true">Original</button><button class="choice" data-filter="mono" aria-pressed="false">B&W</button><button class="choice" data-filter="vintage" aria-pressed="false">Vintage</button><button class="choice" data-filter="warm" aria-pressed="false">Warm</button>
+          </div></div>
+
+        </div>
+        <div class="settings session-settings">
+          <div><span class="setting-label" id="timerLabel">COUNTDOWN PER PHOTO</span><div class="choices" role="group" aria-labelledby="timerLabel" id="timers"><button class="choice active" data-timer="3" aria-pressed="true">3 sec</button><button class="choice" data-timer="5" aria-pressed="false">5 sec</button><button class="choice" data-timer="10" aria-pressed="false">10 sec</button></div></div>
+          <label class="date-toggle sound-toggle"><input id="soundToggle" type="checkbox"> Shutter sound</label>
+        </div>
+
+        <div class="upload-row"><button id="uploadButton" class="button secondary">Upload photos</button><input id="uploadInput" type="file" accept="image/*" multiple hidden><span>Use up to four images from your device.</span></div>
+        <div class="resume-actions"><button id="openEditor" class="button primary" hidden>Edit strip</button><button id="newSession" class="button secondary" hidden>Clear photos</button></div>
+        <p id="status" class="status" role="status" aria-live="polite">Your photos stay on your device.</p></div></div>
+      </section>
+    </div>
+      <dialog id="editorDialog" class="strip-dialog" aria-labelledby="strip-heading">
+        <div class="dialog-header"><div><p class="eyebrow">02 / EDIT</p><h2 id="strip-heading" tabindex="-1">Edit your strip</h2><p>Choose a style, decorate, and save.</p></div><button id="closeEditor" class="dialog-close choice" aria-label="Close strip editor">×</button></div>
+        <div class="dialog-body">
+          <div class="preview-column"><div class="panel-heading"><h3>Strip preview</h3><span id="progress" class="progress">0 / 4</span></div>
+        <div class="strip-stage"><div id="stripSurface" class="strip-surface"><canvas id="strip" class="strip-preview" tabindex="0" aria-label="Interactive photo strip. Select and drag stickers, or use the arrow keys to move a selected sticker."></canvas><div id="stickerOutline" class="sticker-outline" aria-hidden="true" hidden></div><div id="stickerHandles" class="sticker-handles" role="group" aria-label="Selected sticker tools" hidden><button id="handleRemove" class="sticker-handle remove-handle" aria-label="Remove selected sticker" title="Remove sticker">×</button><button id="handleRotate" class="sticker-handle" aria-label="Rotate selected sticker (drag or press to rotate 15 degrees)" title="Drag to rotate">↻</button><button id="handleResize" class="sticker-handle" aria-label="Resize selected sticker (drag or press to enlarge)" title="Drag to resize">↘</button></div></div></div>
+          <p class="preview-hint">Tap a decoration to move, rotate or resize it.</p></div>
+          <div class="editor-column" id="editorColumn">
+            <div class="editor-nav" role="group" aria-label="Editing tools"><button class="choice active" data-editor-pane="style" aria-pressed="true" aria-controls="stylePane">Style</button><button class="choice" data-editor-pane="stickers" aria-pressed="false" aria-controls="stickerPane">Stickers</button><button class="choice" data-editor-pane="photos" aria-pressed="false" aria-controls="photoEditor">Photos</button><button class="choice" data-editor-pane="scrapbook" aria-pressed="false" aria-controls="scrapbookPane">Scrapbook</button></div>
+        <section id="stickerPane" hidden class="sticker-editor sticker-workbench" aria-labelledby="stickerLabel">
+          <div class="sticker-heading"><h3 id="stickerLabel">Stickers</h3><div class="sticker-history" role="group" aria-label="Sticker history"><button id="stickerUndo" class="choice" title="Undo (Ctrl/⌘ Z)" disabled>↶ Undo</button><button id="stickerRedo" class="choice" title="Redo (Ctrl/⌘ Shift Z)" disabled>↷ Redo</button></div></div>
+          <p class="sticker-help" id="stickerStatus" role="status" aria-live="polite">No stickers yet.</p>
+          <div class="sticker-library">
+            <label class="setting-label" for="stickerSearch">FIND A STICKER</label><div class="sticker-search-row"><input id="stickerSearch" class="caption-input" type="search" placeholder="Search bows, washi tape, Christmas…" autocomplete="off"><button id="stickerSearchClear" class="choice" hidden aria-label="Clear sticker search">×</button></div>
+            <p class="sticker-collection-note">Illustrated stickers and emojis.</p><div class="sticker-categories" id="stickerCategories" role="group" aria-label="Sticker categories"></div>
+            <div class="sticker-palette" id="stickers" role="group" aria-label="Sticker collection"></div><p id="stickerEmpty" class="sticker-help" hidden></p>
+          </div>
+          <div class="sticker-bottom"><button id="customStickerButton" class="choice">＋ Upload your own sticker</button><input id="customStickerInput" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="stickerClear" class="choice danger" disabled>Clear stickers</button></div>
+          <p class="sticker-help">Tap to add. Drag the sticker to move it; use × to remove, ↻ to rotate and ↘ to resize. Tap the blank strip to deselect.</p>
+        </section>
+        <section id="scrapbookPane" class="scrapbook-pane" hidden aria-labelledby="scrapbookTitle">
+          <h3 id="scrapbookTitle">Scrapbook</h3><p class="sticker-help">Add text, draw or place sparkles.</p>
+          <div class="scrapbook-card"><label class="setting-label" for="overlayText">TEXT</label><input id="overlayText" class="caption-input" maxlength="60" placeholder="Write something sweet…"><div class="scrapbook-row"><label>Font<select id="overlayFont" class="caption-input"><option value="script">Handwritten</option><option value="serif">Romantic serif</option><option value="round">Rounded bold</option><option value="mono">Typewriter</option></select></label><label>Ink<input type="color" id="overlayColor" value="#a64268"></label></div><button id="addText" class="button secondary">＋ Add text to strip</button><p class="sticker-help">Move, rotate and resize your note using the same direct handles.</p></div>
+          <div class="scrapbook-card"><span class="setting-label">DOODLE PEN</span><div class="scrapbook-row"><label>Ink<input id="penColor" type="color" value="#a64268"></label><label>Brush size <input id="penSize" type="range" min="3" max="25" value="9"></label></div><button id="drawToggle" class="button secondary" aria-pressed="false">✎ Start drawing</button><div class="choices"><button id="undoDrawing" class="choice" disabled>Undo stroke</button><button id="clearDrawing" class="choice" disabled>Clear doodles</button></div><p class="sticker-help">Draw with your finger or mouse on the strip. Finish drawing to move stickers again.</p></div>
+          <div class="scrapbook-card"><span class="setting-label">GLITTER</span><div class="choices" id="glitterTools"></div><p class="sticker-help">Add sparkly illustrated accents, then drag them anywhere.</p></div>
+        </section>
+        <div class="photo-editor" id="photoEditor" hidden>
+          <h3 class="setting-label">EDIT INDIVIDUAL PHOTOS</h3>
+          <div id="photoSlots" class="photo-slots" role="group" aria-label="Select photo"></div>
+          <div class="individual-controls" id="individualControls" hidden>
+            <label class="setting-label" for="editFilter">PHOTO FILTER</label><select id="editFilter" class="caption-input"><option value="normal">Original</option><option value="mono">Black &amp; white</option><option value="vintage">Vintage</option><option value="warm">Warm</option></select>
+            <label class="setting-label brightness-label" for="brightness">BRIGHTNESS <output id="brightnessValue">100%</output></label><input id="brightness" type="range" min="60" max="150" step="5" value="100">
+            <div class="choices"><button id="rotateButton" class="choice">↻ Rotate 90°</button><button id="flipButton" class="choice" aria-pressed="false">⇆ Flip</button><button id="undoEdit" class="choice">Reset edits</button><button id="replaceButton" class="choice">Replace photo</button><input id="replaceInput" type="file" accept="image/*" hidden></div>
+          </div>
+        </div>
+        <div class="editor" id="stylePane">
+          <div><span class="setting-label" id="themeLabel">STRIP THEMES</span><div class="theme-presets" id="stripThemes" role="group" aria-labelledby="themeLabel"></div><p class="sticker-help">Pick a look, then personalize its color and border below.</p></div>
+          <div><span class="setting-label" id="frameLabel">STRIP COLOR</span><div class="choices swatches" role="group" aria-labelledby="frameLabel" id="frames"></div><label class="custom-color">Custom color <input id="customColor" type="color" value="#fff8e8" aria-label="Custom strip color"></label></div>
+          <div><span class="setting-label" id="layoutLabel">PHOTO LAYOUT</span><div class="choices" id="layouts" role="group" aria-labelledby="layoutLabel"><button class="choice active" data-layout="classic" aria-pressed="true">Classic 1×4</button><button class="choice" data-layout="grid" aria-pressed="false">Grid 2×2</button><button class="choice" data-layout="wide" aria-pressed="false">Wide 4×1</button></div></div>
+          <div><label class="setting-label" for="captionInput">YOUR CAPTION</label><input id="captionInput" class="caption-input" type="text" maxlength="48" value="GOOD TIMES CLUB." placeholder="Write a little memory…"><label class="date-toggle"><input id="dateToggle" type="checkbox" checked> Show date</label></div>
+          <div><span class="setting-label" id="photoFrameLabel">INDIVIDUAL PHOTO FRAMES</span><div class="choices" id="photoFrames" role="group" aria-labelledby="photoFrameLabel"><button class="choice active" data-photo-frame="none" aria-pressed="true">None</button><button class="choice" data-photo-frame="polaroid" aria-pressed="false">Polaroid</button><button class="choice" data-photo-frame="lace" aria-pressed="false">Lace</button><button class="choice" data-photo-frame="scallop" aria-pressed="false">Scalloped</button><button class="choice" data-photo-frame="film" aria-pressed="false">Film</button></div></div>
+          <div><span class="setting-label" id="borderLabel">FRAME STYLE</span><div class="choices" id="borders" role="group" aria-labelledby="borderLabel"><button class="choice active" data-border="plain" aria-pressed="true">Plain</button><button class="choice" data-border="dotted" aria-pressed="false">Dotted</button><button class="choice" data-border="double" aria-pressed="false">Double line</button></div></div>
+        </div>
+          </div>
+        </div>
+        <div class="dialog-footer"><p id="editorStatus" class="status" role="status" aria-live="polite">Your photos stay on your device.</p><div class="strip-actions"><button id="downloadButton" class="button primary" disabled>Download PNG</button><button id="gifButton" class="button secondary" disabled>Download GIF</button><button id="resetButton" class="button secondary" disabled>Retake</button></div>
+        </div>
+      </dialog>
+    <section id="how-to" class="how-to"><h2>How it works</h2><div><span>01.</span><strong>Get ready</strong><p>Allow camera access or upload photos from your device.</p></div><div><span>02.</span><strong>Strike a pose</strong><p>Four photos, with your choice of countdown.</p></div><div><span>03.</span><strong>Decorate &amp; save</strong><p>Your strip editor opens automatically after four photos. Decorate and download.</p></div></section>
+  </main>
+  <footer><span>© <span id="year"></span> photoboothbooth.</span><span>Made for little moments.</span></footer>
+</body>
+</html>
